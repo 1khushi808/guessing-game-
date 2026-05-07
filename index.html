@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Number Quest</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #050a14;
+      --panel: #0a1628;
+      --border: #1a3a6e;
+      --glow: #00d4ff;
+      --glow2: #ff3cac;
+      --text: #e0f4ff;
+      --muted: #5a7a9a;
+      --success: #00ff9d;
+      --danger: #ff3c3c;
+      --warn: #ffb800;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Rajdhani', sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* Animated background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: gridMove 20s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes gridMove {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(40px); }
+    }
+
+    /* Floating orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      pointer-events: none;
+      animation: orbFloat 8s ease-in-out infinite alternate;
+    }
+    .orb1 { width: 400px; height: 400px; background: var(--glow); top: -100px; left: -100px; animation-delay: 0s; }
+    .orb2 { width: 300px; height: 300px; background: var(--glow2); bottom: -80px; right: -80px; animation-delay: -3s; }
+
+    @keyframes orbFloat {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(30px, 30px) scale(1.1); }
+    }
+
+    /* Main card */
+    .card {
+      position: relative;
+      width: min(480px, 92vw);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 44px 40px;
+      box-shadow:
+        0 0 0 1px rgba(0,212,255,0.1),
+        0 0 60px rgba(0,212,255,0.06),
+        0 30px 80px rgba(0,0,0,0.6);
+      animation: cardIn 0.7s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(40px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Corner accents */
+    .card::before, .card::after {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+      border-color: var(--glow);
+      border-style: solid;
+    }
+    .card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-radius: 4px 0 0 0; }
+    .card::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-radius: 0 0 4px 0; }
+
+    /* Header */
+    .header { text-align: center; margin-bottom: 36px; }
+
+    .badge {
+      display: inline-block;
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--glow);
+      border: 1px solid rgba(0,212,255,0.3);
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+      background: rgba(0,212,255,0.05);
+    }
+
+    h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, var(--glow) 0%, #ffffff 50%, var(--glow2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    /* Sections */
+    .section { margin-bottom: 24px; }
+
+    label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-family: 'Orbitron', monospace;
+    }
+
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      background: rgba(0,212,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 18px;
+      font-family: 'Orbitron', monospace;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      letter-spacing: 2px;
+    }
+
+    input:focus {
+      border-color: var(--glow);
+      box-shadow: 0 0 0 3px rgba(0,212,255,0.1), 0 0 20px rgba(0,212,255,0.08);
+    }
+
+    input::placeholder { color: var(--muted); font-size: 14px; letter-spacing: 1px; }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Orbitron', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: white;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .btn:active::after { opacity: 0.08; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0066cc, var(--glow));
+      color: #fff;
+      box-shadow: 0 4px 24px rgba(0,212,255,0.25);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,212,255,0.35);
+    }
+
+    .btn-quit {
+      background: transparent;
+      border: 1px solid rgba(255,60,60,0.3);
+      color: var(--danger);
+      font-size: 11px;
+      letter-spacing: 2px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .btn-quit:hover { background: rgba(255,60,60,0.08); border-color: var(--danger); }
+
+    /* Range display */
+    .range-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(0,212,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .range-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+    .range-value { font-family: 'Orbitron', monospace; color: var(--glow); font-size: 14px; }
+    .range-sep { color: var(--border); }
+
+    /* Attempts counter */
+    .attempts-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .attempts-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+
+    .attempts-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .dot.used { background: var(--glow); box-shadow: 0 0 6px var(--glow); }
+    .dot.used.wrong { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+
+    /* Message */
+    .message {
+      text-align: center;
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-bottom: 20px;
+      display: none;
+      animation: msgIn 0.4s ease;
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .message.show { display: block; }
+    .message.hint-low  { background: rgba(255,184,0,0.08); border: 1px solid rgba(255,184,0,0.3); color: var(--warn); }
+    .message.hint-high { background: rgba(255,60,60,0.08); border: 1px solid rgba(255,60,60,0.3); color: var(--danger); }
+    .message.success   { background: rgba(0,255,157,0.08); border: 1px solid rgba(0,255,157,0.3); color: var(--success); }
+    .message.quit      { background: rgba(90,122,154,0.12); border: 1px solid var(--border); color: var(--muted); }
+
+    /* Answer reveal */
+    .answer-reveal {
+      text-align: center;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .answer-reveal.show { display: block; animation: msgIn 0.5s ease; }
+    .answer-number {
+      font-family: 'Orbitron', monospace;
+      font-size: 64px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--glow), var(--success));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      filter: drop-shadow(0 0 20px rgba(0,212,255,0.4));
+      animation: pulse 1.5s ease-in-out infinite alternate;
+    }
+    @keyframes pulse {
+      from { filter: drop-shadow(0 0 10px rgba(0,212,255,0.3)); }
+      to   { filter: drop-shadow(0 0 30px rgba(0,255,157,0.6)); }
+    }
+    .answer-label { font-size: 11px; letter-spacing: 3px; color: var(--muted); margin-top: 6px; }
+
+    /* Screens */
+    #setup-screen, #game-screen { display: none; }
+    #setup-screen.active, #game-screen.active { display: block; animation: cardIn 0.5s ease; }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 24px 0;
+    }
+
+    /* Restart button */
+    .btn-restart {
+      background: linear-gradient(135deg, #2d0060, var(--glow2));
+      color: #fff;
+      box-shadow: 0 4px 24px rgba(255,60,172,0.2);
+    }
+    .btn-restart:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(255,60,172,0.35);
+    }
+
+    /* Shake animation */
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-8px); }
+      40%      { transform: translateX(8px); }
+      60%      { transform: translateX(-5px); }
+      80%      { transform: translateX(5px); }
+    }
+    .shake { animation: shake 0.4s ease; }
+  </style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="card">
+
+  <!-- SETUP SCREEN -->
+  <div id="setup-screen" class="active">
+    <div class="header">
+      <div class="badge">INITIALIZING</div>
+      <h1>NUMBER QUEST</h1>
+      <p class="subtitle">Crack the code. Beat the machine.</p>
+    </div>
+
+    <div class="section">
+      <label>MAX RANGE</label>
+      <input type="number" id="max-input" placeholder="e.g. 100" min="1" />
+    </div>
+
+    <button class="btn btn-primary" onclick="startGame()">▶ LAUNCH GAME</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen">
+    <div class="header">
+      <div class="badge" id="game-badge">ROUND ACTIVE</div>
+      <h1>NUMBER QUEST</h1>
+    </div>
+
+    <div class="range-bar">
+      <span class="range-label">RANGE</span>
+      <span class="range-value">1</span>
+      <span class="range-sep">—</span>
+      <span class="range-value" id="max-display">?</span>
+    </div>
+
+    <div class="attempts-row">
+      <span class="attempts-label">ATTEMPTS</span>
+      <div class="attempts-dots" id="dots"></div>
+    </div>
+
+    <div class="answer-reveal" id="answer-reveal">
+      <div class="answer-number" id="answer-number">?</div>
+      <div class="answer-label">THE SECRET NUMBER</div>
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <div id="input-area">
+      <div class="section">
+        <label>YOUR GUESS</label>
+        <input type="number" id="guess-input" placeholder="Enter a number..." />
+      </div>
+      <button class="btn btn-primary" onclick="submitGuess()">⚡ SUBMIT GUESS</button>
+      <button class="btn btn-quit" onclick="quitGame()">✕ QUIT GAME</button>
+    </div>
+
+    <div id="end-area" style="display:none;">
+      <div class="divider"></div>
+      <button class="btn btn-restart" onclick="restartGame()">↺ PLAY AGAIN</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let random, attempts, maxNum;
+  const MAX_DOTS = 10;
+
+  const $  = id => document.getElementById(id);
+  const msg = (text, cls) => {
+    const el = $('message');
+    el.textContent = text;
+    el.className = 'message show ' + cls;
+  };
+
+  function startGame() {
+    maxNum = parseInt($('max-input').value);
+    if (!maxNum || maxNum < 2) {
+      $('max-input').classList.add('shake');
+      setTimeout(() => $('max-input').classList.remove('shake'), 400);
+      return;
+    }
+
+    random   = Math.floor(Math.random() * maxNum) + 1;
+    attempts = 0;
+
+    $('max-display').textContent = maxNum;
+    $('setup-screen').classList.remove('active');
+    $('game-screen').classList.add('active');
+    $('game-badge').textContent = 'ROUND ACTIVE';
+
+    buildDots();
+    $('message').className = 'message';
+    $('answer-reveal').classList.remove('show');
+    $('input-area').style.display = 'block';
+    $('end-area').style.display   = 'none';
+    $('guess-input').value = '';
+    $('guess-input').focus();
+
+    $('guess-input').onkeydown = e => { if (e.key === 'Enter') submitGuess(); };
+  }
+
+  function buildDots() {
+    const el = $('dots');
+    el.innerHTML = '';
+    for (let i = 0; i < MAX_DOTS; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot';
+      d.id = 'dot-' + i;
+      el.appendChild(d);
+    }
+  }
+
+  function markDot(correct) {
+    const d = $('dot-' + (attempts - 1));
+    if (!d) return;
+    d.classList.add('used');
+    if (!correct) d.classList.add('wrong');
+  }
+
+  function submitGuess() {
+    const val = parseInt($('guess-input').value);
+    if (isNaN(val)) {
+      $('guess-input').classList.add('shake');
+      setTimeout(() => $('guess-input').classList.remove('shake'), 400);
+      return;
+    }
+
+    attempts++;
+    markDot(val === random);
+    $('guess-input').value = '';
+
+    if (val === random) {
+      $('answer-number').textContent = random;
+      $('answer-reveal').classList.add('show');
+      msg(`🎯 CORRECT! You cracked it in ${attempts} attempt${attempts > 1 ? 's' : ''}!`, 'success');
+      $('game-badge').textContent = 'VICTORY';
+      endGame();
+    } else if (val < random) {
+      msg('📈 TOO LOW — Aim higher, warrior!', 'hint-low');
+      $('guess-input').focus();
+    } else {
+      msg('📉 TOO HIGH — Come back down!', 'hint-high');
+      $('guess-input').focus();
+    }
+  }
+
+  function quitGame() {
+    $('answer-number').textContent = random;
+    $('answer-reveal').classList.add('show');
+    msg(`🚪 You quit after ${attempts} attempt${attempts !== 1 ? 's' : ''}. The number was above.`, 'quit');
+    $('game-badge').textContent = 'ABORTED';
+    endGame();
+  }
+
+  function endGame() {
+    $('input-area').style.display = 'none';
+    $('end-area').style.display   = 'block';
+  }
+
+  function restartGame() {
+    $('game-screen').classList.remove('active');
+    $('setup-screen').classList.add('active');
+    $('max-input').value = '';
+    setTimeout(() => $('max-input').focus(), 300);
+  }
+</script>
+
+</body>
+</html>
